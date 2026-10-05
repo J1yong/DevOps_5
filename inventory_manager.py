@@ -1,7 +1,26 @@
-# import json
+import json
 
-
+INVENTORY_FILE = "inventory.json"
 my_inventory = []
+
+def load_inventory():
+    global my_inventory
+
+    print("Starting load...")
+
+    try:
+        with open(INVENTORY_FILE, "r") as file:
+            print("File opened...")
+            my_inventory = json.load(file)
+            print("JSON loaded...")
+
+    except FileNotFoundError:
+        print("File doesn't exist.")
+        my_inventory = []
+
+    print("Finished loading.")
+
+
 
 
 
@@ -26,7 +45,7 @@ def add_product(def_add_status,def_ID):
         my_inventory.extend(def_add_status)
         print("\n")
         for item in def_add_status:
-            print(f"ID: {item['ID']}, Product Name: {item['productname']}, Price: {item['price']}, Quantity: {item['quantity']}", "updated successfully to current inventory.")
+            print(f"ID: {item['ID']}, Product Name: {item['productname']}, Price: {item['price']}, Stock: {item['quantity']}", "updated successfully to current inventory.")
 
         def_add_status = []
 
@@ -40,9 +59,12 @@ def update_stock():
 
         print()
         if item['ID'] == product_id:
+            print("Product Found")
+            print("------------------------------------------------")
             new_name = input("Enter new product name: ")
             new_price = float(input("Enter new price: "))
             new_quantity = int(input("Enter new quantity: "))
+            print("------------------------------------------------")
             item['productname'] = new_name
             item['price'] = new_price
             item['quantity'] = new_quantity
@@ -57,21 +79,19 @@ def display_all():
         return main()
     else:
         print("------------------------------------------------------------------------------------------------------------------------------------")
-        print("current inventory")
-        print("------------------------------------------------------------------------------------------------------------------------------------")
         for item in my_inventory:
-            print(f"ID: {item['ID']}, Product Name: {item['productname']}, Price: {item['price']}, Quantity: {item['quantity']}")
+            print(f"ID: {item['ID']}, | Product Name: {item['productname']}, | Price: {item['price']}, | Quantity: {item['quantity']}")
+        print("------------------------------------------------------------------------------------------------------------------------------------")
         print("\n")
         
-
-    
 
 def search_inventory():
     print("search_inventory")
 
 
-def save_inventory():
-    print("save_inventory")
+# def save_inventory():
+#     with open(INVENTORY_FILE, "w") as file:
+#         json.dump(my_inventory, file, indent=4)
 
 
 def main():
@@ -79,10 +99,8 @@ def main():
 
     ID = 1000
 
-
-
     while True:
-        print("-----------MENU-----------------------------------------------------------------------------------------------------------------------")
+        print("-----------MENU------------")
         print("1.Display all product")
         print("2.Add product")
         print("3.Update stock")
@@ -99,9 +117,6 @@ def main():
             add_status, ID = add_product(add_status,ID)
 
 
-
-
-
         elif iu_input ==3:
             update_stock()
 
@@ -109,7 +124,8 @@ def main():
             search_inventory()
 
         elif iu_input ==5:
-            save_inventory()
+            # save_inventory()
+            print("lol")
 
         elif iu_input ==6:
             print("you have quited")
@@ -119,5 +135,5 @@ def main():
         else:
             exit
 
-
+load_inventory()
 main()
