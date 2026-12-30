@@ -1,139 +1,156 @@
 import json
 
-INVENTORY_FILE = "inventory.json"
-my_inventory = []
 
-def load_inventory():
-    global my_inventory
-
-    print("Starting load...")
-
-    try:
-        with open(INVENTORY_FILE, "r") as file:
-            print("File opened...")
-            my_inventory = json.load(file)
-            print("JSON loaded...")
-
-    except FileNotFoundError:
-        print("File doesn't exist.")
-        my_inventory = []
-
-    print("Finished loading.")
+def load_inventory(FILE_NAME, inventory):
+    try: 
+        with open(FILE_NAME, 'r') as file:
+            data = json.load(file)
+        print("inventory.json found.")
+        for item in data:
+            inventory[item["id"]] = item
+        print("Inventory loaded successfully.")
+        return inventory
+    
+    except json.JSONDecodeError:
+        print("invalid file!")
 
 
+def display_product(inventory):
+    print("-------------------------------------------------------------------")
+    print("Current Inventory")
+    for item in inventory.values():
+        print(f"ID: {item["id"]}, Name: {item["name"]}, Price: ${item["price"]} Stock: {item["stock"]}")
 
 
+def load_id(inventory):
+    if len(inventory) == 0:
+        return 1001
+    elif len(inventory) > 0:
+        id = []
+        for item in inventory.values():
+            id.append(item["id"])
+        return max(id) + 1
 
-def add_product(def_add_status,def_ID):
+
+def todict(id, name, price, stock):
+    data = {}
+    data["id"] = id
+    data["name"] = name
+    data["price"] = price
+    data["stock"] = stock
+    return data
 
 
+def add_product(latest_id, inventory):
     while True:
-        print("\n")
-        print("___________________________________________________________________________________________________________________________________")
-        productname = input("Input a product name or quit: ")
-
-        if productname == "quit":
-            return def_add_status, def_ID, main()
-
-        price = float(input("input a price for product: "))
-        quantity = int(input("input a quantity for product: "))
-
-        def_add_status.extend([{"ID": def_ID,
-                                "productname": productname,
-                                "price": price,
-                                "quantity": quantity}])
-        my_inventory.extend(def_add_status)
-        print("\n")
-        for item in def_add_status:
-            print(f"ID: {item['ID']}, Product Name: {item['productname']}, Price: {item['price']}, Stock: {item['quantity']}", "updated successfully to current inventory.")
-
-        def_add_status = []
-
-        def_ID += 1
-
-        return def_add_status, def_ID
-
-def update_stock():
-    product_id = int(input("Enter product ID: "))
-    for item in my_inventory:
-
-        print()
-        if item['ID'] == product_id:
-            print("Product Found")
-            print("------------------------------------------------")
-            new_name = input("Enter new product name: ")
-            new_price = float(input("Enter new price: "))
-            new_quantity = int(input("Enter new quantity: "))
-            print("------------------------------------------------")
-            item['productname'] = new_name
-            item['price'] = new_price
-            item['quantity'] = new_quantity
-            print("Stock updated successfully.")
-            return
-    print("Product not found.")
+        try:
+            id = latest_id
+            name = str(input("Enter Name: "))
+            price = float(input("Enter price: "))
+            stock = int(input("Enter Stock: "))
+            data = todict(id, name, price, stock)
+            inventory[id] = data
+            break
+        except ValueError:
+            print("invalid input!, stock must be a number!")
 
 
-def display_all():
-    if not my_inventory:
-        print("no product in inventory")
-        return main()
-    else:
-        print("------------------------------------------------------------------------------------------------------------------------------------")
-        for item in my_inventory:
-            print(f"ID: {item['ID']}, | Product Name: {item['productname']}, | Price: {item['price']}, | Quantity: {item['quantity']}")
-        print("------------------------------------------------------------------------------------------------------------------------------------")
-        print("\n")
-        
+def update_stock(inventory):
+    if len(inventory) <= 0:
+        print("Inventory is empty")
+    
+    if len(inventory) > 0: 
+        while True:
+            try:
+                id = int(input("Enter ID: "))
+                for item in inventory.values():
+                    if id == item["id"]:
+                        print("-----------------------------------------------------------")
+                        print("Product Found:")
+                        print(f"ID: {item["id"]}, Name: {item["name"]}, Price: ${item["price"]}, Stock: {item["stock"]}")
+                        stock = int(input("Enter Stock: "))
+                        item["stock"] = stock
+                        print("Stock Updated successfully.")
+                break
 
-def search_inventory():
-    print("search_inventory")
+            except ValueError:
+                print("invalid input! stock/id must be a number")
 
 
-# def save_inventory():
-#     with open(INVENTORY_FILE, "w") as file:
-#         json.dump(my_inventory, file, indent=4)
+def search_product(inventory):
+    if len(inventory) <= 0:
+        print("Inventory is empty")
+
+    elif len(inventory) > 0:
+        while True:
+            try:
+                id = int(input("Enter ID: "))
+                for item in inventory.values():
+                    if id == item["id"]:
+                        print("--------------------------------------------------------------------")
+                        print("Product Found:")
+                        print(f"ID: {item["id"]}, Name: {item["name"]}, Price: ${item["price"]}, Stock: {item["stock"]}")
+                break
+
+            except ValueError:
+                print("invalid input! id must be a number")
+
+
+def save_inventory(FILE_NAME, inventory): 
+    print("Saving inventory...")
+    data = []
+    for item in inventory.values():
+        data.append(item)
+    with open(FILE_NAME, 'w') as file:
+        json.dump(data, file, indent=4)
+    print("Inventory saved successfully to inventory.json")
+
+
+def quit(FILE_NAME, inventory):
+    save_inventory(FILE_NAME, inventory)
+    print("Thank you for using Inventory Management System.")
+    print("Program terminated.")
+
+    
+def mainmenu():
+    print("---------Menu-----------")
+    print("1. Display product")
+    print("2. Add product")
+    print("3. Update stock")
+    print("4. Search product")
+    print("5. Save Inventory")
+    print("6. Quit")
 
 
 def main():
-    add_status = []
+    print("========================================================================")
+    print("INVENTORY MANAGEMENT SYSTEM")
+    print("========================================================================")
+    FILE_NAME = "inventory.json"
+    inventory = {}
+    load_inventory(FILE_NAME, inventory)
 
-    ID = 1000
-
+    mainmenu()
     while True:
-        print("-----------MENU------------")
-        print("1.Display all product")
-        print("2.Add product")
-        print("3.Update stock")
-        print("4.Search inventory")
-        print("5.Save inventory")
-        print("6.Exit")
-
-        iu_input = int(input("Select choice 1-6 or type 'quit' to quit:"))
-
-        if iu_input == 1:
-            display_all()
-
-        elif iu_input ==2:
-            add_status, ID = add_product(add_status,ID)
-
-
-        elif iu_input ==3:
-            update_stock()
-
-        elif iu_input == 4:
-            search_inventory()
-
-        elif iu_input ==5:
-            # save_inventory()
-            print("lol")
-
-        elif iu_input ==6:
-            print("you have quited")
-            return exit
+        try:
+            latest_id = load_id(inventory)
+            print("-------------------------------------------------------------------")
+            choice = int(input("choice: "))
+            if choice == 1:
+                display_product(inventory)
+            elif choice == 2:
+                add_product(latest_id, inventory)
+            elif choice == 3:
+                update_stock(inventory)
+            elif choice == 4:
+                search_product(inventory)
+            elif choice == 5:
+                save_inventory(FILE_NAME, inventory)
+            elif choice == 6:
+                quit(FILE_NAME, inventory)
+                break
+        except ValueError:
+            print("invalid input! choice must be a number!")
 
 
-        else:
-            exit
-
-load_inventory()
 main()
